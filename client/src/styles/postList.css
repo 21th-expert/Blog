@@ -1,0 +1,95 @@
+.post-list {
+  min-height: 100vh;
+  padding: 3rem 6%;
+}
+
+.title {
+  font-size: 2.4rem;
+  margin-bottom: 2rem;
+  color: #1f2937;
+}
+
+.loading {
+  padding: 3rem;
+  font-size: 1.2rem;
+}
+
+/* GRID */
+.post-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+/* CARD */
+.post-card {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.06);
+  transition: transform 0.25s ease;
+}
+
+.post-card:hover {
+  transform: translateY(-6px);
+}
+
+.post-card h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.desc {
+  color: #4b5563;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+/* META */
+.meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #6b7280;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 0.6rem;
+}
+
+/* ACTIONS */
+.actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.actions button {
+  flex: 1;
+  padding: 0.5rem 0;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+/* LIKE */
+.like-btn {
+  background: #e5f0ff;
+  color: #2563eb;
+}
+
+.like-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+/* DISLIKE */
+.dislike-btn {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.dislike-btn.active {
+  background: #dc2626;
+  color: #ffffff;
+}

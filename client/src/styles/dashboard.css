@@ -1,0 +1,54 @@
+.dashboard {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  font-family: Arial, sans-serif;
+}
+
+.dashboard h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.dashboard p {
+  color: #dbd9d9;
+  margin-bottom: 2rem;
+}
+
+.button-group {
+  display: flex;
+  gap: 1rem;
+}
+
+.btn {
+  padding: 0.75rem 1.8rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* Login button */
+.btn-login {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.btn-login:hover {
+  background-color: #1d4ed8;
+}
+
+/* Register button */
+.btn-register {
+  background-color: #10b981;
+  color: #ffffff;
+}
+
+.btn-register:hover {
+  background-color: #059669;
+}
