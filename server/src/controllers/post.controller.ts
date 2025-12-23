@@ -1,78 +1,116 @@
 import { Request, Response } from "express";
-import Post from "../models/post.model";
+import { Types } from "mongoose";
+import { AuthRequest } from "../middleware/auth.middleware";
+import {Post} from "../models/post.model";
+import { log } from "node:console";
 
-export const getAllPosts = async (req: Request, res: Response) => {
-  try {
-    const posts = await Post.find().sort({ createdAt: -1 });
-    res.status(200).json(posts);
-  } catch {
-    res.status(500).json({ message: "Failed to fetch posts" });
-  }
+export const getPosts = async (_req: Request, res: Response) => {
+  const posts = await Post.find()
+    .populate("author", "_id username") // ✅ REQUIRED
+    .populate("likes", "_id username")
+    .populate("dislikes", "_id username")
+    .sort({ createdAt: -1 });
+
+  const safePosts = posts.map((post) => ({
+    ...post.toObject(),
+    likes: Array.isArray(post.likes) ? post.likes : [],
+    dislikes: Array.isArray(post.dislikes) ? post.dislikes : [],
+    author: post.author ?? null, // 🔒 SAFE
+  }));
+
+  res.json(safePosts);
 };
-/**
- * LIKE a post
- */
-export const likePost = async (req: Request, res: Response) => {
-  const { userId } = req.body;
-  const { id: postId } = req.params;
 
-  if (!userId) {
-    return res.status(400).json({ message: "userId is required" });
-  }
 
-  const post = await Post.findById(postId);
+export const likePost = async (req: AuthRequest, res: Response) => {
+  const post = await Post.findById(req.params.id);
   if (!post) {
     return res.status(404).json({ message: "Post not found" });
   }
 
-  // Remove dislike
+  const userId = req.userId; // ✅ FIX HERE
+  if (!userId) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  const userObjectId = new Types.ObjectId(userId);
+
+  // remove from dislikes
   post.dislikes = post.dislikes.filter(
-    (id) => id.toString() !== userId
+    (id: Types.ObjectId) => !id.equals(userObjectId)
   );
 
-  // Toggle like
-  if (post.likes.some((id) => id.toString() === userId)) {
+  // toggle like
+  const hasLiked = post.likes.some((id) =>
+    id.equals(userObjectId)
+  );
+
+  if (hasLiked) {
     post.likes = post.likes.filter(
-      (id) => id.toString() !== userId
+      (id: Types.ObjectId) => !id.equals(userObjectId)
     );
   } else {
-    post.likes.push(userId);
+    post.likes.push(userObjectId);
   }
 
   await post.save();
-  res.status(200).json(post);
+  res.json(post);
 };
 
-/**
- * DISLIKE a post
- */
-export const dislikePost = async (req: Request, res: Response) => {
-  const { userId } = req.body;
-  const { id: postId } = req.params;
+export const dislikePost = async (req: AuthRequest, res: Response) => {
+  const post = await Post.findById(req.params.id);
+  if (!post) return res.status(404).json({ message: "Post not found" });
 
-  if (!userId) {
-    return res.status(400).json({ message: "userId is required" });
-  }
+  const userId = req.userId;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
-  const post = await Post.findById(postId);
-  if (!post) {
-    return res.status(404).json({ message: "Post not found" });
-  }
+  const userObjectId = new Types.ObjectId(userId);
 
-  // Remove like
   post.likes = post.likes.filter(
-    (id) => id.toString() !== userId
+    (id: Types.ObjectId) => !id.equals(userObjectId)
   );
 
-  // Toggle dislike
-  if (post.dislikes.some((id) => id.toString() === userId)) {
+  const hasDisliked = post.dislikes.some((id) =>
+    id.equals(userObjectId)
+  );
+
+  if (hasDisliked) {
     post.dislikes = post.dislikes.filter(
-      (id) => id.toString() !== userId
+      (id: Types.ObjectId) => !id.equals(userObjectId)
     );
   } else {
-    post.dislikes.push(userId);
+    post.dislikes.push(userObjectId);
   }
 
   await post.save();
-  res.status(200).json(post);
+  res.json(post);
+};
+
+export const createPost = async (req: Request, res: Response) => {
+  try {
+    const { title, description } = req.body;
+    console.log(req.body,"rqrq");
+    
+    // if (!title || !description) {
+    //   return res.status(400).json({ message: "Missing fields" });
+    // }
+
+    console.log('USER: ', req.user);
+    
+    // comes from auth middleware
+    const userId = req.user!.id;
+    console.log(userId, "usss");
+    
+    const newPost = await Post.create({
+      title,
+      description,
+      author: userId,
+      likes: [],
+      dislikes: [],
+    });
+
+    res.status(201).json(newPost);
+  } catch (err) {
+    res.status(500).json({ message: "Create post failed" });
+  }
 };

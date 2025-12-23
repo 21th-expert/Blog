@@ -1,0 +1,68 @@
+.write-container {
+  max-width: 800px;
+  margin: 60px auto;
+  padding: 0 20px;
+}
+
+/* PAGE TITLE */
+.write-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 32px;
+}
+
+/* FORM */
+.write-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* TITLE INPUT */
+.write-input {
+  font-size: 22px;
+  padding: 16px 18px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  outline: none;
+}
+
+.write-input::placeholder {
+  color: #aaa;
+}
+
+.write-input:focus {
+  border-color: #2563eb;
+}
+
+/* CONTENT TEXTAREA */
+.write-textarea {
+  min-height: 320px; /* 👈 BIG TEXT AREA */
+  font-size: 18px;
+  line-height: 1.7;
+  padding: 18px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  resize: vertical;
+  outline: none;
+}
+
+.write-textarea:focus {
+  border-color: #2563eb;
+}
+
+/* PUBLISH BUTTON */
+.publish-btn {
+  align-self: flex-end;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  padding: 12px 22px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+.publish-btn:hover {
+  background: #1e40af;
+}

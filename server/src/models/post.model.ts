@@ -1,9 +1,9 @@
-import { Schema, model, Document, Types } from "mongoose";
+import { Schema, model, Types } from "mongoose";
 
-export interface IPost extends Document {
+export interface IPost {
   title: string;
   description: string;
-  author: string;
+  author: Types.ObjectId;
   likes: Types.ObjectId[];
   dislikes: Types.ObjectId[];
 }
@@ -12,7 +12,12 @@ const postSchema = new Schema<IPost>(
   {
     title: { type: String, required: true },
     description: { type: String, required: true },
-    author: { type: String, required: true },
+
+    author: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
 
     likes: [{ type: Schema.Types.ObjectId, ref: "User" }],
     dislikes: [{ type: Schema.Types.ObjectId, ref: "User" }],
@@ -20,4 +25,4 @@ const postSchema = new Schema<IPost>(
   { timestamps: true }
 );
 
-export default model<IPost>("Post", postSchema);
+export const Post = model<IPost>("Post", postSchema);

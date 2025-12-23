@@ -38,7 +38,6 @@ AuthResponse,
 { email: string; password: string },
 { rejectValue: string }
 >('auth/login', async (data, thunkAPI) => {
-  console.log(data,"dada");
   try {
     const res = await api.post<AuthResponse>('/auth/login', data)
     return res.data

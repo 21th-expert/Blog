@@ -4,8 +4,10 @@ declare global {
   namespace Express {
     interface Request {
       user?: {
-        id: Types.ObjectId | string;
+        id: Types.ObjectId;
       };
     }
   }
 }
+
+export {};

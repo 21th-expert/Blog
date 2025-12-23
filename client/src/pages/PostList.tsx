@@ -1,15 +1,20 @@
 import { useEffect, useState } from "react";
 import type { Post } from "../features/post/post";
 import "../styles/postList.css";
+import { useAppSelector } from "../app/hooks";
+import { Link } from "react-router-dom";
+
 
 const API_URL = "http://localhost:5000/api/posts";
 
-// TEMP userId (later comes from auth)
-const CURRENT_USER_ID = "123456789";
+// TEMP (replace with auth later)
+const CURRENT_USER_ID = "64f9c2a2b3e8a8e9f6c9b999";
 
 const PostList = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const { user, token } = useAppSelector((state) => state.auth);
+  const userId = user?._id;
 
   const fetchPosts = async () => {
     const res = await fetch(API_URL);
@@ -49,41 +54,51 @@ const PostList = () => {
   return (
     <div className="post-list">
       <h1 className="title">Blog Posts</h1>
-
+      <Link to="/write" className="write-btn">
+        ✏️ Write Post
+      </Link>
       <div className="post-grid">
-        {posts.map((post) => (
-          <div key={post._id} className="post-card">
-            <h2>{post.title}</h2>
-            <p className="desc">{post.description}</p>
+        {posts.map((post) => {
+          const likes = post.likes ?? [];
+          const dislikes = post.dislikes ?? [];
+          const hasLiked = post.likes.some(
+            (u) => u._id === userId
+          );
 
-            <div className="meta">
-              <span>✍ {post.author}</span>
-              <span>
-                {new Date(post.createdAt).toLocaleDateString()}
-              </span>
+          const hasDisliked = post.dislikes.some(
+            (u) => u._id === userId
+          );
+
+          return (
+            <div key={post._id} className="post-card">
+              <h2>{post.title}</h2>
+              <p className="desc">{post.description}</p>
+
+              <div className="meta">
+                <span>{post.author?.username ?? "Unknown"}</span>
+                <span>
+                  {new Date(post.createdAt).toLocaleDateString()}
+                </span>
+              </div>
+
+              <div className="actions">
+                <button
+                  className={`like-btn ${hasLiked ? "active" : ""}`}
+                  onClick={() => handleLike(post._id)}
+                >
+                  👍 {likes.length}
+                </button>
+
+                <button
+                  className={`dislike-btn ${hasDisliked ? "active" : ""}`}
+                  onClick={() => handleDislike(post._id)}
+                >
+                  👎 {dislikes.length}
+                </button>
+              </div>
             </div>
-
-            <div className="actions">
-              <button
-                className={`like-btn ${
-                  post.likes.includes(CURRENT_USER_ID) ? "active" : ""
-                }`}
-                onClick={() => handleLike(post._id)}
-              >
-                👍 {post.likes.length}
-              </button>
-
-              <button
-                className={`dislike-btn ${
-                  post.dislikes.includes(CURRENT_USER_ID) ? "active" : ""
-                }`}
-                onClick={() => handleDislike(post._id)}
-              >
-                👎 {post.dislikes.length}
-              </button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

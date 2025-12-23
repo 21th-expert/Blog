@@ -93,3 +93,35 @@
   background: #dc2626;
   color: #ffffff;
 }
+
+.post-list-container {
+  position: relative; /* 👈 anchor for absolute button */
+  padding: 24px;
+}
+
+/* TITLE */
+.title {
+  margin-bottom: 24px;
+}
+
+/* WRITE BUTTON */
+.write-btn {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+
+  background: #2563eb;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.write-btn:hover {
+  background: #1e40af;
+  transform: translateY(-1px);
+}
