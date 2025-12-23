@@ -28,6 +28,10 @@ const PostList = () => {
   }, []);
 
   const handleLike = async (postId: string) => {
+    if (!token) {
+    alert("You must be logged in");
+    return;
+  } 
     await fetch(`${API_URL}/${postId}/like`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -38,6 +42,10 @@ const PostList = () => {
   };
 
   const handleDislike = async (postId: string) => {
+    if (!token) {
+    alert("You must be logged in");
+    return;
+  }
     await fetch(`${API_URL}/${postId}/dislike`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },

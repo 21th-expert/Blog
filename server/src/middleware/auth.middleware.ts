@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import { Types } from "mongoose";
 import jwt from "jsonwebtoken";
 
 interface JwtPayload {
@@ -45,10 +46,11 @@ export const authMiddleware = (
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as {
-      id: string;
+      id: Types.ObjectId;
     };
 
-    req.userId = decoded.id;
+    // req.userId = decoded.id;
+    req.user = { id: decoded.id };
     next();
   } catch {
     res.status(401).json({ message: "Invalid token" });

@@ -86,31 +86,56 @@ export const dislikePost = async (req: AuthRequest, res: Response) => {
   res.json(post);
 };
 
+// export const createPost = async (req: Request, res: Response) => {
+//   try {
+//     const { title, description } = req.body;
+//     console.log(req.body,"rqrq");
+    
+//     // if (!title || !description) {
+//     //   return res.status(400).json({ message: "Missing fields" });
+//     // }
+
+//     console.log('USER: ', req);
+    
+//     // comes from auth middleware
+//     const userId = req.user!.id;
+//     console.log(userId, "usss");
+    
+//     const newPost = await Post.create({
+//       title,
+//       description,
+//       author: userId,
+//       likes: [],
+//       dislikes: [],
+//     });
+
+//     res.status(201).json(newPost);
+//   } catch (err) {
+//     res.status(500).json({ message: "Create post failed" });
+//   }
+// };
+
 export const createPost = async (req: Request, res: Response) => {
   try {
     const { title, description } = req.body;
-    console.log(req.body,"rqrq");
-    
-    // if (!title || !description) {
-    //   return res.status(400).json({ message: "Missing fields" });
-    // }
 
-    console.log('USER: ', req.user);
-    
-    // comes from auth middleware
-    const userId = req.user!.id;
-    console.log(userId, "usss");
-    
-    const newPost = await Post.create({
+    if (!title || !description) {
+      return res.status(400).json({ message: "Missing fields" });
+    }
+
+    if (!req.user) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const post = await Post.create({
       title,
       description,
-      author: userId,
-      likes: [],
-      dislikes: [],
+      author: req.user.id, // ✅ STRING OK
     });
 
-    res.status(201).json(newPost);
+    res.status(201).json(post);
   } catch (err) {
-    res.status(500).json({ message: "Create post failed" });
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
   }
 };

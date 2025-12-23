@@ -11,6 +11,6 @@ const router = Router();
 router.get("/", getPosts);
 router.put("/:id/like", likePost);
 router.put("/:id/dislike", dislikePost);
-router.post("/", authMiddleware, createPost);
+router.post("/",authMiddleware, createPost);
 
 export default router;

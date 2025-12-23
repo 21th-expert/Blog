@@ -6,78 +6,80 @@ import "../styles/writePost.css";
 const API_URL = "http://localhost:5000/api/posts";
 
 const WritePost = () => {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [loading, setLoading] = useState(false);
+    const [title, setTitle] = useState("");
+    const [description, setDescription] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [success, setSuccess] = useState("");
 
-  const { token } = useAppSelector((state) => state.auth);
-  const navigate = useNavigate();
-  
-  const handleSubmit = async (e: React.FormEvent) => {
-      e.preventDefault();
-      
-      if (!title || !description) {
-          alert("Please fill all fields");
-          return;
+    const { token } = useAppSelector((state) => state.auth);
+    
+    const navigate = useNavigate();
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!title || !description) {
+            alert("Please fill all fields");
+            return;
         }
-        
+
         setLoading(true);
-        console.log(title, description,"data");
+        setSuccess("");
+// 
+         try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ title, description }),
+    });
 
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ title, description }),
-      });
-
-      if (!res.ok) {
-        throw new Error("Failed to publish");
-      }
-
-      // ✅ CLEAR FORM
-      setTitle("");
-      setDescription("");
-
-      // ✅ OPTIONAL: go back to posts page
-      navigate("/");
-    } catch (err) {
-      alert("Publish failed");
-    } finally {
-      setLoading(false);
+    if (!res.ok) {
+      const err = await res.json();
+      console.error("Backend error:", err);
+      throw new Error(err.message || "Failed to publish");
     }
-  };
 
-  return (
-    <div className="write-container">
-      <h1 className="write-title">Write a New Post</h1>
+    setTitle("");
+    setDescription("");
+    setSuccess("Post published successfully 🎉");
+  } catch (err) {
+    alert("Publish failed");
+  } finally {
+    setLoading(false);
+  }
+    };
 
-      <form className="write-form" onSubmit={handleSubmit}>
-        <input
-          className="write-input"
-          placeholder="Post title..."
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          name="title"
-        />
+    return (
+        <div className="write-container">
+            <h1 className="write-title">Write a New Post</h1>
 
-        <textarea
-          className="write-textarea"
-          placeholder="Write your story..."
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          name="description"
-        />
+            <form className="write-form" onSubmit={handleSubmit}>
+                <input
+                    className="write-input"
+                    placeholder="Post title..."
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    name="title"
+                />
 
-        <button className="publish-btn" disabled={loading}>
-          {loading ? "Publishing..." : "Publish"}
-        </button>
-      </form>
-    </div>
-  );
+                <textarea
+                    className="write-textarea"
+                    placeholder="Write your story..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    name="description"
+                />
+
+                <button className="publish-btn" disabled={loading}>
+                    {loading ? "Publishing..." : "Publish"}
+                </button>
+
+                 {success && <p className="success">{success}</p>}
+            </form>
+        </div>
+    );
 };
 
 export default WritePost;
