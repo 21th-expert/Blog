@@ -1,11 +1,16 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 import { useAppSelector } from "../app/hooks";
-import React from "react";
 
-const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
+const ProtectedRoute = () => {
+  const { token } = useAppSelector((state) => state.auth);
 
-  return isAuthenticated ? children : <Navigate to="/login" replace />;
+  // ❌ Not logged in → redirect
+  if (!token) {
+    return <Navigate to="/login" replace state={{ from: "protected" }} />;
+  }
+
+  // ✅ Logged in → allow access
+  return <Outlet />;
 };
 
 export default ProtectedRoute;

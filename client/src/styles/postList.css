@@ -1,6 +1,6 @@
 .post-list {
   min-height: 100vh;
-  padding: 3rem 6%;
+  padding: 4rem 6%;
 }
 
 .title {
@@ -107,7 +107,7 @@
 /* WRITE BUTTON */
 .write-btn {
   position: absolute;
-  top: 24px;
+  top: 72px;
   right: 24px;
 
   background: #2563eb;

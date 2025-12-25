@@ -22,14 +22,16 @@ const App = () => {
       <Route
         path="/"
         element={
-            <Home />
+          <Home />
         }
       />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/posts" element={<PostList />} />
-      <Route path="/write" element={<Write />} />
-      <Route path="/detail" element={<Detail />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="/posts" element={<PostList />} />
+        <Route path="/write" element={<Write />} />
+        <Route path="/detail" element={<Detail />} />
+      </Route>
     </Routes>
   );
 };

@@ -9,8 +9,8 @@ import { authMiddleware } from "../middleware/auth.middleware";
 const router = Router();
 
 router.get("/", getPosts);
-router.put("/:id/like", likePost);
-router.put("/:id/dislike", dislikePost);
+router.put("/:id/like", authMiddleware,  likePost);
+router.put("/:id/dislike", authMiddleware, dislikePost);
 router.post("/",authMiddleware, createPost);
 
 export default router;

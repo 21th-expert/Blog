@@ -3,6 +3,7 @@ import type { Post } from "../features/post/post";
 import "../styles/postList.css";
 import { useAppSelector } from "../app/hooks";
 import { Link } from "react-router-dom";
+import Header from "../components/Header";
 
 
 const API_URL = "http://localhost:5000/api/posts";
@@ -28,85 +29,90 @@ const PostList = () => {
   }, []);
 
   const handleLike = async (postId: string) => {
-    if (!token) {
-    alert("You must be logged in");
-    return;
-  } 
-    await fetch(`${API_URL}/${postId}/like`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId: CURRENT_USER_ID }),
-    });
+  if (!token) return;
 
-    fetchPosts();
-  };
+  await fetch(`${API_URL}/${postId}/like`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  fetchPosts();
+};
+
 
   const handleDislike = async (postId: string) => {
-    if (!token) {
-    alert("You must be logged in");
-    return;
-  }
-    await fetch(`${API_URL}/${postId}/dislike`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId: CURRENT_USER_ID }),
-    });
+  if (!token) return;
 
-    fetchPosts();
-  };
+  await fetch(`${API_URL}/${postId}/dislike`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  fetchPosts();
+};
+
 
   if (loading) {
     return <div className="loading">Loading posts...</div>;
   }
 
   return (
-    <div className="post-list">
-      <h1 className="title">Blog Posts</h1>
-      <Link to="/write" className="write-btn">
-        ✏️ Write Post
-      </Link>
-      <div className="post-grid">
-        {posts.map((post) => {
-          const likes = post.likes ?? [];
-          const dislikes = post.dislikes ?? [];
-          const hasLiked = post.likes.some(
-            (u) => u._id === userId
-          );
+    <div>
+      <Header />
+      <div className="post-list">
+        <h1 className="title">Blog Posts</h1>
+        <Link to="/write" className="write-btn">
+          ✏️ Write Post
+        </Link>
+        <div className="post-grid">
+          {posts.map((post) => {
+            const likes = post.likes ?? [];
+            const dislikes = post.dislikes ?? [];
+            const hasLiked = post.likes.some(
+              (u) => u._id === userId
+            );
 
-          const hasDisliked = post.dislikes.some(
-            (u) => u._id === userId
-          );
+            const hasDisliked = post.dislikes.some(
+              (u) => u._id === userId
+            );
 
-          return (
-            <div key={post._id} className="post-card">
-              <h2>{post.title}</h2>
-              <p className="desc">{post.description}</p>
+            return (
+              <div key={post._id} className="post-card">
+                <h2>{post.title}</h2>
+                <p className="desc">{post.description}</p>
 
-              <div className="meta">
-                <span>{post.author?.username ?? "Unknown"}</span>
-                <span>
-                  {new Date(post.createdAt).toLocaleDateString()}
-                </span>
+                <div className="meta">
+                  <span>{post.author?.username ?? "Unknown"}</span>
+                  <span>
+                    {new Date(post.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+
+                <div className="actions">
+                  <button
+                    className={`like-btn ${hasLiked ? "active" : ""}`}
+                    onClick={() => handleLike(post._id)}
+                  >
+                    👍 {likes.length}
+                  </button>
+
+                  <button
+                    className={`dislike-btn ${hasDisliked ? "active" : ""}`}
+                    onClick={() => handleDislike(post._id)}
+                  >
+                    👎 {dislikes.length}
+                  </button>
+                </div>
               </div>
-
-              <div className="actions">
-                <button
-                  className={`like-btn ${hasLiked ? "active" : ""}`}
-                  onClick={() => handleLike(post._id)}
-                >
-                  👍 {likes.length}
-                </button>
-
-                <button
-                  className={`dislike-btn ${hasDisliked ? "active" : ""}`}
-                  onClick={() => handleDislike(post._id)}
-                >
-                  👎 {dislikes.length}
-                </button>
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );
