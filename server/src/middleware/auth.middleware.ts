@@ -40,6 +40,7 @@ export const authMiddleware = (
 ) => {
   console.log("AUTH HEADER:", req.headers.authorization);
 
+
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {

@@ -66,55 +66,69 @@ export const getPosts = async (_req: Request, res: Response) => {
 //   }
 // };
 
-export const likePost = async (req: AuthRequest, res: Response) => {
-  
-  const post = await Post.findById(req.params.id);
-  if (!post) return res.status(404).json({ message: "Post not found" });
+export const likePost = async (req: Request, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
 
-  const userId = req.user!.id;
+    const post = await Post.findById(req.params.id);
+    if (!post) {
+      return res.status(404).json({ message: "Post not found" });
+    }
 
-  post.dislikes = post.dislikes.filter(
-    (id) => id.toString() !== userId
-  );
-
-  if (!post.likes.some((id) => id.toString() === userId)) {
-    post.likes.push(userId as any);
-  }
-
-  await post.save();
-  res.json(post);
-};
-
-export const dislikePost = async (req: AuthRequest, res: Response) => {
-  console.log(req.params.id,"idididid");
-  
-  const post = await Post.findById(req.params.id);
-  if (!post) return res.status(404).json({ message: "Post not found" });
-
-  const userId = req.userId;
-  if (!userId) return res.status(401).json({ message: "Unauthorized" });
-
-  const userObjectId = new Types.ObjectId(userId);
-
-  post.likes = post.likes.filter(
-    (id: Types.ObjectId) => !id.equals(userObjectId)
-  );
-
-  const hasDisliked = post.dislikes.some((id) =>
-    id.equals(userObjectId)
-  );
-
-  if (hasDisliked) {
+const userId: Types.ObjectId = req.user.id;
+    // remove dislike if exists
     post.dislikes = post.dislikes.filter(
-      (id: Types.ObjectId) => !id.equals(userObjectId)
+      (id) => !id.equals(userId)
     );
-  } else {
-    post.dislikes.push(userObjectId);
-  }
 
-  await post.save();
-  res.json(post);
+    // toggle like
+    if (post.likes.some((id) => id.equals(userId))) {
+      post.likes = post.likes.filter((id) => !id.equals(userId));
+    } else {
+      post.likes.push(userId);
+    }
+
+    await post.save();
+    res.json(post);
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
 };
+
+export const dislikePost = async (req: Request, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const post = await Post.findById(req.params.id);
+    if (!post) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+
+
+  const userId = req.user.id;
+      post.likes = post.likes.filter(
+      (id) => !id.equals(userId)
+    );
+
+    if (post.dislikes.some((id) => id.equals(userId))) {
+      post.dislikes = post.dislikes.filter(
+        (id) => !id.equals(userId)
+      );
+    } else {
+      post.dislikes.push(userId);
+    }
+
+    await post.save();
+    res.json(post);
+  } catch {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 
 export const createPost = async (req: Request, res: Response) => {
   try {

@@ -29,6 +29,8 @@ const PostList = () => {
   }, []);
 
   const handleLike = async (postId: string) => {
+    console.log("DISLIKE TOKEN:", token);
+
   if (!token) return;
 
   await fetch(`${API_URL}/${postId}/like`, {
