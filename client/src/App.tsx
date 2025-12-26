@@ -30,7 +30,7 @@ const App = () => {
       <Route element={<ProtectedRoute />}>
         <Route path="/posts" element={<PostList />} />
         <Route path="/write" element={<Write />} />
-        <Route path="/detail" element={<Detail />} />
+        <Route path="/posts/:id" element={<Detail />} />
       </Route>
     </Routes>
   );

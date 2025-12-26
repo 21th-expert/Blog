@@ -19,8 +19,8 @@ const postSchema = new Schema<IPost>(
       required: true,
     },
 
-    likes: [{ type: Schema.Types.ObjectId, ref: "User" }],
-    dislikes: [{ type: Schema.Types.ObjectId, ref: "User" }],
+    likes: [{ type: Schema.Types.ObjectId, ref: "User", default: [] }],
+    dislikes: [{ type: Schema.Types.ObjectId, ref: "User", default: [] }],
   },
   { timestamps: true }
 );

@@ -3,6 +3,7 @@ import type { Post } from "../features/post/post";
 import "../styles/postList.css";
 import { useAppSelector } from "../app/hooks";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 
 
@@ -31,34 +32,40 @@ const PostList = () => {
   const handleLike = async (postId: string) => {
     console.log("DISLIKE TOKEN:", token);
 
-  if (!token) return;
+    if (!token) return;
 
-  await fetch(`${API_URL}/${postId}/like`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-  });
+    await fetch(`${API_URL}/${postId}/like`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-  fetchPosts();
-};
+    fetchPosts();
+  };
 
 
   const handleDislike = async (postId: string) => {
-  if (!token) return;
+    if (!token) return;
 
-  await fetch(`${API_URL}/${postId}/dislike`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-  });
+    await fetch(`${API_URL}/${postId}/dislike`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-  fetchPosts();
-};
+    fetchPosts();
+  };
 
+  const navigate = useNavigate();
+
+
+  const goToDetail = (id: string) => {
+    navigate(`/posts/${id}`);
+  };
 
   if (loading) {
     return <div className="loading">Loading posts...</div>;
@@ -85,8 +92,8 @@ const PostList = () => {
             );
 
             return (
-              <div key={post._id} className="post-card">
-                <h2>{post.title}</h2>
+              <div onClick={() => goToDetail(post._id)} key={post._id} className="post-card">
+                <p>{post.title}</p>
                 <p className="desc">{post.description}</p>
 
                 <div className="meta">
@@ -99,15 +106,19 @@ const PostList = () => {
                 <div className="actions">
                   <button
                     className={`like-btn ${hasLiked ? "active" : ""}`}
-                    onClick={() => handleLike(post._id)}
-                  >
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleLike(post._id);
+                    }}                  >
                     👍 {likes.length}
                   </button>
 
                   <button
                     className={`dislike-btn ${hasDisliked ? "active" : ""}`}
-                    onClick={() => handleDislike(post._id)}
-                  >
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDislike(post._id);
+                    }}                  >
                     👎 {dislikes.length}
                   </button>
                 </div>
